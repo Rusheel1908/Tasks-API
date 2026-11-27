@@ -24,6 +24,8 @@ const listQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(10),
 });
 
+const idSchema = z.coerce.number().int().positive().max(2147483647);
+
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
 });
@@ -55,6 +57,10 @@ app.get("/tasks", async (req, res) => {
 });
 
 app.get("/tasks/:id", async (req, res) => {
+    const id = idSchema.safeParse(req.params.id);
+if (!id.success) {
+  return res.status(400).json({ error: "Invalid id" });
+}
   const result = await pool.query("SELECT * FROM tasks WHERE id = $1", [
     req.params.id,
   ]);
@@ -83,6 +89,10 @@ app.post("/tasks", async (req, res) => {
 });
 
 app.put("/tasks/:id", async (req, res) => {
+    const id = idSchema.safeParse(req.params.id);
+if (!id.success) {
+  return res.status(400).json({ error: "Invalid id" });
+}
   const parsed = updateTaskSchema.safeParse(req.body);
   if (!parsed.success) {
     return res.status(400).json({ error: "Invalid input" });
@@ -102,6 +112,10 @@ app.put("/tasks/:id", async (req, res) => {
 });
 
 app.delete("/tasks/:id", async (req, res) => {
+    const id = idSchema.safeParse(req.params.id);
+if (!id.success) {
+  return res.status(400).json({ error: "Invalid id" });
+}
   const result = await pool.query(
     "DELETE FROM tasks WHERE id = $1 RETURNING *",
     [req.params.id],
