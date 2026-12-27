@@ -22,6 +22,7 @@ services:
     environment:
       DB_HOST: db
       DB_PASSWORD: pass
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
     depends_on:
       db:
         condition: service_healthy

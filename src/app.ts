@@ -1,9 +1,12 @@
 import express from "express";
 import { z } from "zod";
 import { pool } from "./db";
+import { authRouter } from "./auth";
+import { requireAuth } from "./middleware";
 
 export const app = express();
 app.use(express.json());
+app.use("/auth", authRouter);
 
 const STATUSES = ["TODO", "IN_PROGRESS", "DONE"] as const;
 
@@ -29,6 +32,7 @@ const idSchema = z.coerce.number().int().positive().max(2147483647);
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
 });
+app.use("/tasks", requireAuth);
 
 app.get("/tasks", async (req, res) => {
   const parsed = listQuerySchema.safeParse(req.query);
@@ -57,10 +61,10 @@ app.get("/tasks", async (req, res) => {
 });
 
 app.get("/tasks/:id", async (req, res) => {
-    const id = idSchema.safeParse(req.params.id);
-if (!id.success) {
-  return res.status(400).json({ error: "Invalid id" });
-}
+  const id = idSchema.safeParse(req.params.id);
+  if (!id.success) {
+    return res.status(400).json({ error: "Invalid id" });
+  }
   const result = await pool.query("SELECT * FROM tasks WHERE id = $1", [
     req.params.id,
   ]);
@@ -89,10 +93,10 @@ app.post("/tasks", async (req, res) => {
 });
 
 app.put("/tasks/:id", async (req, res) => {
-    const id = idSchema.safeParse(req.params.id);
-if (!id.success) {
-  return res.status(400).json({ error: "Invalid id" });
-}
+  const id = idSchema.safeParse(req.params.id);
+  if (!id.success) {
+    return res.status(400).json({ error: "Invalid id" });
+  }
   const parsed = updateTaskSchema.safeParse(req.body);
   if (!parsed.success) {
     return res.status(400).json({ error: "Invalid input" });
@@ -112,10 +116,10 @@ if (!id.success) {
 });
 
 app.delete("/tasks/:id", async (req, res) => {
-    const id = idSchema.safeParse(req.params.id);
-if (!id.success) {
-  return res.status(400).json({ error: "Invalid id" });
-}
+  const id = idSchema.safeParse(req.params.id);
+  if (!id.success) {
+    return res.status(400).json({ error: "Invalid id" });
+  }
   const result = await pool.query(
     "DELETE FROM tasks WHERE id = $1 RETURNING *",
     [req.params.id],
@@ -139,3 +143,4 @@ app.use(
     res.status(500).json({ error: "Internal server error" });
   },
 );
+

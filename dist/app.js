@@ -7,6 +7,7 @@ exports.app = void 0;
 const express_1 = __importDefault(require("express"));
 const zod_1 = require("zod");
 const db_1 = require("./db");
+const auth_1 = require("./auth");
 exports.app = (0, express_1.default)();
 exports.app.use(express_1.default.json());
 const STATUSES = ["TODO", "IN_PROGRESS", "DONE"];
@@ -99,3 +100,4 @@ exports.app.use((err, _req, res, _next) => {
     console.error(err);
     res.status(500).json({ error: "Internal server error" });
 });
+exports.app.use("/auth", auth_1.authRouter);
